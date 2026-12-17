@@ -1,13 +1,17 @@
 import asyncio
+import os
+from dotenv import load_dotenv
 from pwdlib import PasswordHash
 from database.connection import database
+
+load_dotenv()
 
 password_hash = PasswordHash.recommended()
 users_collection = database["users"]
 
 async def seed_admin():
-    admin_email = "tongiasiddhant42@gmail.com".lower().strip()
-    admin_password = "1234567890"
+    admin_email = os.getenv("ADMIN_EMAIL")
+    admin_password = os.getenv("ADMIN_PASSWORD")
 
     hashed_password = password_hash.hash(admin_password)
 
