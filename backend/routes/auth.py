@@ -93,7 +93,7 @@ async def register(
             )
         await document.seek(0)
 
-        document_url = upload_file(document,folder="rentease/documents")
+        document_url = await upload_file(document,folder="rentease/documents")
 
     hashed_password = password_hash.hash(password)
 

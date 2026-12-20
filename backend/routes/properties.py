@@ -57,7 +57,7 @@ async def create_property(
             )
         await image.seek(0)
 
-        url = upload_file(image,folder="rentease/properties")
+        url = await upload_file(image,folder="rentease/properties")
         image_urls.append(url)
 
     property_document = {
@@ -205,7 +205,7 @@ async def update_property(
             )
         await image.seek(0)
 
-        url = upload_file(image,folder="rentease/properties")
+        url = await upload_file(image,folder="rentease/properties")
         new_image_urls.append(url)
 
     all_image_urls = kept_urls + new_image_urls

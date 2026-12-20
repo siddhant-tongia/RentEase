@@ -17,3 +17,9 @@ database = client[DATABASE_NAME]
 async def check_database_connection():
     await client.admin.command("ping")
     print("MongoDB connection successful")
+
+async def create_indexes():
+    await database["users"].create_index("email",unique=True)
+    await database["users"].create_index("phone",unique=True,sparse=True)
+    await database["properties"].create_index("owner_id")
+    await database["properties"].create_index("availability")
