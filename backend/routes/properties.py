@@ -5,7 +5,7 @@ from dependency import get_current_user
 from database.connection import database
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
-from utils.cloudinary_helper import upload_file
+from utils.cloudinary_helper import upload_file,delete_file
 
 router = APIRouter()
 
@@ -171,9 +171,14 @@ async def update_property(
     existing_images : str = Form(""),
     current_user : dict = Depends(get_current_user)
 ):
+
     if current_user["role"] != "owner":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="Only owner can make changes")
 
+    to_update = await properties_collection.find_one({"_id":_id, "owner_id":owner_id})
+
+    if(to_update == None):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Property not found")
     try:
         _id = ObjectId(property_id)
     except InvalidId:
@@ -236,6 +241,14 @@ async def update_property(
 
 @router.delete("/api/properties/{property_id}",status_code=status.HTTP_200_OK,response_model=PropertyCreateResponse)
 async def delete_property(property_id : str,current_user : dict = Depends(get_current_user)):
+    to_delete = properties_collection.find_one({"_id":_id, "owner_id":owner_id})
+
+    if(to_delete == None):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Property not found")
+
+    for url in to_delete.get("image_url",[]):
+        await delete_file(url);
+    
     if current_user["role"] != "owner":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="Only owners can delete properties")
 
